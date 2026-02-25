@@ -5,13 +5,16 @@ import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import { IoIosSwitch } from "react-icons/io";
-import { FaBackspace } from "react-icons/fa";
+import { FaBackspace, FaChartBar, FaHistory } from "react-icons/fa";
+import { saveCalculation } from "./utils/historyStorage";
+import AnalyticsDashboard from "./components/AnalyticsDashboard";
 import "./App.css";
 
 function App() {
   const [result, setResult] = useState("");
   const inputRef = useRef(null);
   const [show, setShow] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
 
   function numberLog10() {
     setResult(Math.log10(result).toString());
@@ -65,22 +68,34 @@ function App() {
   }
 
   function calculate() {
-    //if (result === "log.name") {
-    //setResult(Math.log(result).toString());
-    //}
-    //else {
     try {
-      setResult(eval(result).toString());
+      const calculatedResult = eval(result).toString();
+      setResult(calculatedResult);
+      saveCalculation(result, calculatedResult, false, null);
     } catch (error) {
-      setResult(alert("Clear All then Enter again"));
+      const errorType = error.message.includes('undefined') ? 'Reference Error' :
+                       error.message.includes('Syntax') ? 'Syntax Error' :
+                       error.message.includes('is not a function') ? 'Type Error' :
+                       'Evaluation Error';
+      saveCalculation(result, null, true, errorType);
+      alert("计算错误: " + error.message);
     }
-    //}
   }
   return (
     <div className="App">
       <Container fluid>
         <div>
-          <h2> React Calculator </h2>
+          <div className="header-container">
+            <h2>React Calculator</h2>
+            <Button
+              variant="outline-info"
+              className="analytics-btn"
+              onClick={() => setShowAnalytics(true)}
+            >
+              <FaChartBar className="me-2" />
+              数据分析
+            </Button>
+          </div>
           <br />
           <br />
           <Row className="justify-content-md-center" xs={1} md={4} lg={4}>
@@ -394,6 +409,11 @@ function App() {
           </Row>
         </div>
       </Container>
+      
+      <AnalyticsDashboard
+        show={showAnalytics}
+        onHide={() => setShowAnalytics(false)}
+      />
     </div>
   );
 }
