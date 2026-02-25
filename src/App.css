@@ -7,6 +7,10 @@
   border-width: 2px;
   border-color: #000;
 }
+.analysis-btn {
+  margin-left: 10px;
+  vertical-align: middle;
+}
 .btn
 {
   padding: 0px;
