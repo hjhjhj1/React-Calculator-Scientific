@@ -4,8 +4,12 @@ import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
+import Tab from "react-bootstrap/Tab";
+import Tabs from "react-bootstrap/Tabs";
 import { IoIosSwitch } from "react-icons/io";
-import { FaBackspace } from "react-icons/fa";
+import { FaBackspace, FaCalculator, FaChartBar } from "react-icons/fa";
+import { saveHistory, createRecord, detectUsedFunctions, detectErrorType } from "./services/historyService";
+import DataAnalysis from "./components/DataAnalysis";
 import "./App.css";
 
 function App() {
@@ -14,12 +18,29 @@ function App() {
   const [show, setShow] = useState(false);
 
   function numberLog10() {
-    setResult(Math.log10(result).toString());
+    const usedFunctions = detectUsedFunctions(result + 'lg');
+    try {
+      const res = Math.log10(parseFloat(result)).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions.concat(['log10'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['log10'])));
+      alert('计算错误');
+    }
   }
 
   function fact() {
-    const r = factorial(n);
-    return setResult(r.toString());
+    const usedFunctions = detectUsedFunctions(result + '!');
+    try {
+      const r = factorial(parseInt(n));
+      setResult(r.toString());
+      saveHistory(createRecord(result, r.toString(), false, null, usedFunctions.concat(['fact'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['fact'])));
+      alert('计算错误');
+    }
   }
 
   const n = result;
@@ -34,22 +55,67 @@ function App() {
   }
 
   function numberLog() {
-    setResult(Math.log(result).toString());
+    const usedFunctions = detectUsedFunctions(result + 'ln');
+    try {
+      const res = Math.log(parseFloat(result)).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions.concat(['ln'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['ln'])));
+      alert('计算错误');
+    }
   }
 
   function exponent() {
-    setResult(Math.exp(result).toString());
+    const usedFunctions = detectUsedFunctions(result + 'e');
+    try {
+      const res = Math.exp(parseFloat(result)).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions.concat(['exp'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['exp'])));
+      alert('计算错误');
+    }
   }
   function sin() {
-    setResult(Math.sin(result).toString());
+    const usedFunctions = detectUsedFunctions(result + 'sin');
+    try {
+      const res = Math.sin(parseFloat(result)).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions.concat(['sin'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['sin'])));
+      alert('计算错误');
+    }
   }
 
   function inversion() {
-    setResult((1 / result).toString());
+    const usedFunctions = detectUsedFunctions(result + '1/x');
+    try {
+      const res = (1 / parseFloat(result)).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions.concat(['inverse'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['inverse'])));
+      alert('计算错误');
+    }
   }
 
   function squareroot() {
-    setResult(Math.sqrt(result).toString());
+    const usedFunctions = detectUsedFunctions(result + 'sqrt');
+    try {
+      const res = Math.sqrt(parseFloat(result)).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions.concat(['sqrt'])));
+    } catch (error) {
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions.concat(['sqrt'])));
+      alert('计算错误');
+    }
   }
 
   function handleClick(e) {
@@ -65,20 +131,22 @@ function App() {
   }
 
   function calculate() {
-    //if (result === "log.name") {
-    //setResult(Math.log(result).toString());
-    //}
-    //else {
+    const usedFunctions = detectUsedFunctions(result);
     try {
-      setResult(eval(result).toString());
+      const res = eval(result).toString();
+      setResult(res);
+      saveHistory(createRecord(result, res, false, null, usedFunctions));
     } catch (error) {
-      setResult(alert("Clear All then Enter again"));
+      const errorType = detectErrorType(result, error);
+      saveHistory(createRecord(result, null, true, errorType, usedFunctions));
+      alert("计算错误: " + errorType);
     }
-    //}
   }
   return (
     <div className="App">
       <Container fluid>
+        <Tabs defaultActiveKey="calculator" id="calculator-tabs" className="mb-3">
+          <Tab eventKey="calculator" title={<span><FaCalculator /> 计算器</span>}>
         <div>
           <h2> React Calculator </h2>
           <br />
@@ -393,6 +461,11 @@ function App() {
             </Col>
           </Row>
         </div>
+          </Tab>
+          <Tab eventKey="analysis" title={<span><FaChartBar /> 数据分析</span>}>
+            <DataAnalysis />
+          </Tab>
+        </Tabs>
       </Container>
     </div>
   );
