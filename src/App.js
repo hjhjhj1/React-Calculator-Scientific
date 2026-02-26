@@ -5,13 +5,16 @@ import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import { IoIosSwitch } from "react-icons/io";
-import { FaBackspace } from "react-icons/fa";
+import { FaBackspace, FaChartBar } from "react-icons/fa";
 import "./App.css";
+import AnalysisPanel from "./components/AnalysisPanel";
+import { historyManager } from "./utils/historyManager";
 
 function App() {
   const [result, setResult] = useState("");
   const inputRef = useRef(null);
   const [show, setShow] = useState(false);
+  const [showAnalysis, setShowAnalysis] = useState(false);
 
   function numberLog10() {
     setResult(Math.log10(result).toString());
@@ -65,22 +68,27 @@ function App() {
   }
 
   function calculate() {
-    //if (result === "log.name") {
-    //setResult(Math.log(result).toString());
-    //}
-    //else {
     try {
-      setResult(eval(result).toString());
+      const evalResult = eval(result).toString();
+      historyManager.addEntry(result, evalResult, false);
+      setResult(evalResult);
     } catch (error) {
+      historyManager.addEntry(result, 'Error', true);
       setResult(alert("Clear All then Enter again"));
     }
-    //}
   }
   return (
     <div className="App">
       <Container fluid>
         <div>
           <h2> React Calculator </h2>
+          <Button
+            variant="outline-info"
+            onClick={function() { setShowAnalysis(true); }}
+            className="analysis-btn"
+          >
+            <FaChartBar /> 数据分析
+          </Button>
           <br />
           <br />
           <Row className="justify-content-md-center" xs={1} md={4} lg={4}>
@@ -352,7 +360,7 @@ function App() {
             <Col xs="3" md="1" lg="1" className="btn">
               <Button
                 variant="outline-primary"
-                onClick={() => setShow(!show)}
+                onClick={function() { setShow(!show); }}
                 id="collapse"
                 block
               >
@@ -394,6 +402,10 @@ function App() {
           </Row>
         </div>
       </Container>
+      <AnalysisPanel 
+        isOpen={showAnalysis} 
+        onClose={function() { setShowAnalysis(false); }}
+      />
     </div>
   );
 }
