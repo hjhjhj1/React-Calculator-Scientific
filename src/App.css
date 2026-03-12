@@ -1,12 +1,10 @@
 .App {
   text-align: center;
-  display: flex;
-  margin: 60px;
+  min-height: 100vh;
+  padding: 20px;
   background-color:rgb(205, 224, 247) ;
-  border-style: inset;
-  border-width: 2px;
-  border-color: #000;
 }
+
 .btn
 {
   padding: 0px;
@@ -22,6 +20,9 @@
   color: #007bff;
   flex: 1;
   margin-bottom: 5px;
+  font-size: 24px;
+  text-align: right;
+  padding: 10px;
 }
 
 @media screen and (max-width: 600px)
@@ -58,4 +59,43 @@ hr
 {
   border-color: #000 ;
   border-width: 2px;
+}
+
+.data-analysis {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.data-analysis .card {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.data-analysis h3 {
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.data-analysis .card-header {
+  background-color: #f8f9fa;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.data-analysis .badge {
+  font-size: 14px;
+}
+
+.data-analysis table {
+  margin-bottom: 0;
+}
+
+.data-analysis .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
