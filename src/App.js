@@ -1,17 +1,31 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import { IoIosSwitch } from "react-icons/io";
-import { FaBackspace } from "react-icons/fa";
+import { FaBackspace, FaChartBar } from "react-icons/fa";
 import "./App.css";
+import DataAnalysis from "./components/DataAnalysis";
 
 function App() {
   const [result, setResult] = useState("");
   const inputRef = useRef(null);
   const [show, setShow] = useState(false);
+  const [history, setHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem("calculatorHistory");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showAnalysis, setShowAnalysis] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("calculatorHistory", JSON.stringify(history));
+  }, [history]);
 
   function numberLog10() {
     setResult(Math.log10(result).toString());
@@ -65,16 +79,30 @@ function App() {
   }
 
   function calculate() {
-    //if (result === "log.name") {
-    //setResult(Math.log(result).toString());
-    //}
-    //else {
+    const expression = result;
+    const timestamp = new Date();
     try {
-      setResult(eval(result).toString());
+      const evalResult = eval(expression).toString();
+      setResult(evalResult);
+      setHistory(prev => [...prev, {
+        expression,
+        result: evalResult,
+        timestamp,
+        success: true,
+        errorType: null
+      }]);
     } catch (error) {
-      setResult(alert("Clear All then Enter again"));
+      const errorType = error.message || "Unknown Error";
+      alert("Clear All then Enter again");
+      setResult("");
+      setHistory(prev => [...prev, {
+        expression,
+        result: null,
+        timestamp,
+        success: false,
+        errorType
+      }]);
     }
-    //}
   }
   return (
     <div className="App">
@@ -392,6 +420,24 @@ function App() {
               </Button>
             </Col>
           </Row>
+          <Row className="justify-content-md-center mt-3" xs={1} md={4} lg={4}>
+            <Col xs="12" md="4" lg="4">
+              <Button
+                variant="info"
+                onClick={() => setShowAnalysis(!showAnalysis)}
+                block
+              >
+                <FaChartBar /> {showAnalysis ? "隐藏分析" : "数据分析"}
+              </Button>
+            </Col>
+          </Row>
+          {showAnalysis && (
+            <Row className="justify-content-md-center mt-3" xs={1} md={4} lg={4}>
+              <Col xs={12} md={12} lg={12}>
+                <DataAnalysis history={history} />
+              </Col>
+            </Row>
+          )}
         </div>
       </Container>
     </div>
